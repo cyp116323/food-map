@@ -1,0 +1,128 @@
+/* 配色取自台灣小吃店：淺綠美耐皿餐盤、紅色塑膠椅 */
+:root {
+  --melamine: #d5e6d8;   /* 餐盤淺綠：頁面背景 */
+  --rim: #4f8a6b;        /* 餐盤邊線綠 */
+  --plate: #fafdf9;      /* 盤面白：卡片 */
+  --ink: #17382d;        /* 深綠：文字 */
+  --ink-soft: #456256;   /* 次要文字 */
+  --stool: #b92b27;      /* 塑膠椅紅：地圖按鈕 */
+
+  /* 覆蓋 Bootstrap 的預設變數 */
+  --bs-body-bg: var(--melamine);
+  --bs-body-color: var(--ink);
+  --bs-body-font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+:focus-visible {
+  outline: 3px solid var(--stool);
+  outline-offset: 2px;
+}
+
+/* 導覽列 */
+.site-nav { background: var(--ink); }
+
+.site-nav .navbar-brand {
+  color: var(--plate);
+  font-family: "LXGW WenKai TC", "Noto Sans TC", sans-serif;
+  font-size: 1.5rem;
+}
+
+.btn-ink {
+  --bs-btn-color: var(--plate);
+  --bs-btn-border-color: var(--rim);
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-hover-bg: var(--melamine);
+  --bs-btn-hover-border-color: var(--melamine);
+  --bs-btn-active-color: var(--ink);
+  --bs-btn-active-bg: var(--melamine);
+  --bs-btn-active-border-color: var(--melamine);
+}
+
+.category-menu {
+  --bs-dropdown-link-active-bg: var(--ink);
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+/* 開頭 */
+.hero { padding-block: 4rem 3rem; }
+
+.hero h1 {
+  font-family: "LXGW WenKai TC", "Noto Sans TC", sans-serif;
+  font-size: clamp(2.25rem, 7vw, 4.5rem);
+  line-height: 1.25;
+}
+
+.hero p {
+  color: var(--ink-soft);
+  font-size: 1.125rem;
+  margin: 1rem 0 0;
+}
+
+/* 每個料理類型一區 */
+.food-group {
+  padding-bottom: 3.5rem;
+  scroll-margin-top: 5rem;   /* 避免標題被固定的導覽列擋住 */
+}
+
+.group-title {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.group-title h2 { font-size: 1.5rem; font-weight: 700; margin: 0; }
+.group-title span { color: var(--ink-soft); }
+
+/* 美耐皿餐盤：白盤面加兩圈綠邊 */
+.plate {
+  background: var(--plate);
+  border: 3px solid var(--rim);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 4px var(--plate), inset 0 0 0 5px var(--rim);
+  display: grid;
+  flex: none;
+  font-family: "LXGW WenKai TC", "Noto Sans TC", sans-serif;
+  font-size: 2rem;
+  height: 4.5rem;
+  line-height: 1;
+  place-items: center;
+  width: 4.5rem;
+}
+
+/* 餐廳卡片 */
+.food-card {
+  --bs-card-bg: var(--plate);
+  --bs-card-border-width: 0;
+  --bs-card-border-radius: .375rem;
+  --bs-card-color: var(--ink);
+}
+
+.food-card .card-body { display: flex; flex-direction: column; }
+.food-card h3 { font-size: 1.0625rem; font-weight: 700; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+.food-card p { color: var(--ink-soft); font-size: .875rem; margin: .25rem 0 1rem; }
+
+.map-link {
+  align-self: flex-start;
+  color: var(--stool);
+  font-weight: 500;
+  margin-top: auto;          /* 讓同一排的連結對齊在底部 */
+  text-underline-offset: .25em;
+}
+
+.map-link:hover { color: var(--ink); }
+
+/* 頁尾 */
+.site-footer {
+  background: var(--ink);
+  color: var(--melamine);
+  font-size: .875rem;
+  padding-block: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
