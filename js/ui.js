@@ -2,7 +2,8 @@
 
 const statusBox = document.querySelector("#status");
 const foodList = document.querySelector("#foodList");
-const categoryMenu = document.querySelector("#categoryMenu");
+const filterForm = document.querySelector("#filterForm");
+const resultCount = document.querySelector("#resultCount");
 
 // 每種料理在餐盤上顯示的字
 const PLATE_TEXT = {
@@ -49,8 +50,46 @@ function showError() {
     </div>`;
 }
 
+function showNoResult() {
+  statusBox.innerHTML = `
+    <div class="alert alert-light">
+      <p>沒有符合條件的餐廳。換個關鍵字，或放寬篩選條件。</p>
+      <button type="button" class="btn btn-dark" id="clearButton">清除條件</button>
+    </div>`;
+}
+
 function clearStatus() {
   statusBox.innerHTML = "";
+}
+
+// 產生一個下拉選單，第一項是「全部」
+function renderSelect(selector, options) {
+  document.querySelector(selector).innerHTML =
+    `<option value="">全部</option>` +
+    options.map(([value, count]) =>
+      `<option value="${escapeHtml(value)}">${escapeHtml(value)}（${count}）</option>`).join("");
+}
+
+// 選項從資料裡算出來，之後換成別人的資料也能用
+function renderFilterOptions(foods) {
+  renderSelect("#category", countOptions(foods.map((food) => food.category)));
+  renderSelect("#region", countOptions(foods.map((food) => food.region)));
+  renderSelect("#tag", countOptions(foods.flatMap((food) => food.tags)));
+  filterForm.hidden = false;
+}
+
+// 讀取使用者目前設定的條件
+function readConditions() {
+  return {
+    keyword: filterForm.querySelector("#keyword").value,
+    category: filterForm.querySelector("#category").value,
+    region: filterForm.querySelector("#region").value,
+    tag: filterForm.querySelector("#tag").value,
+  };
+}
+
+function renderResultCount(count, total) {
+  resultCount.textContent = count === total ? `共 ${total} 家` : `找到 ${count} 家，共 ${total} 家`;
 }
 
 // 一家餐廳 → 一張卡片
@@ -89,8 +128,8 @@ function groupByCategory(foods) {
 function renderFoods(foods) {
   const groups = groupByCategory(foods);
 
-  foodList.innerHTML = groups.map((group, index) => `
-    <section class="food-group" id="group-${index}">
+  foodList.innerHTML = groups.map((group) => `
+    <section class="food-group">
       <div class="group-title">
         <div class="plate" aria-hidden="true">${PLATE_TEXT[group.category] || "食"}</div>
         <div>
@@ -102,7 +141,4 @@ function renderFoods(foods) {
         ${group.foods.map(createCard).join("")}
       </div>
     </section>`).join("");
-
-  categoryMenu.innerHTML = groups.map((group, index) => `
-    <li><a class="dropdown-item" href="#group-${index}">${escapeHtml(group.category)}（${group.foods.length}）</a></li>`).join("");
 }

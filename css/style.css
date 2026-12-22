@@ -40,12 +40,6 @@ html { scroll-behavior: smooth; }
   --bs-btn-active-border-color: var(--melamine);
 }
 
-.category-menu {
-  --bs-dropdown-link-active-bg: var(--ink);
-  max-height: 70vh;
-  overflow-y: auto;
-}
-
 /* 開頭 */
 .hero { padding-block: 4rem 3rem; }
 
@@ -61,11 +55,32 @@ html { scroll-behavior: smooth; }
   margin: 1rem 0 0;
 }
 
-/* 每個料理類型一區 */
-.food-group {
-  padding-bottom: 3.5rem;
-  scroll-margin-top: 5rem;   /* 避免標題被固定的導覽列擋住 */
+/* 搜尋與篩選 */
+.filter-form {
+  padding-bottom: 3rem;
+  scroll-margin-top: 6rem;   /* 避免被固定的導覽列擋住 */
 }
+
+.filter-form .form-label { font-weight: 500; margin-bottom: .25rem; }
+
+.filter-form .form-control,
+.filter-form .form-select {
+  background-color: var(--plate);
+  border-color: var(--rim);
+  color: var(--ink);
+}
+
+.filter-form .form-control::placeholder { color: var(--ink-soft); }
+
+.clear-button {
+  --bs-btn-color: var(--ink);
+  --bs-btn-hover-color: var(--stool);
+  --bs-btn-active-color: var(--stool);
+  --bs-btn-padding-x: 0;
+}
+
+/* 每個料理類型一區 */
+.food-group { padding-bottom: 3.5rem; }
 
 .group-title {
   align-items: center;
