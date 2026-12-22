@@ -79,6 +79,22 @@ html { scroll-behavior: smooth; }
   --bs-btn-padding-x: 0;
 }
 
+/* 紅色主要按鈕 */
+.btn-stool {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--stool);
+  --bs-btn-border-color: var(--stool);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #96211e;
+  --bs-btn-hover-border-color: #96211e;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #96211e;
+  --bs-btn-active-border-color: #96211e;
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: var(--stool);
+  --bs-btn-disabled-border-color: var(--stool);
+}
+
 /* 每個料理類型一區 */
 .food-group { padding-bottom: 3.5rem; }
 
@@ -106,6 +122,29 @@ html { scroll-behavior: smooth; }
   line-height: 1;
   place-items: center;
   width: 4.5rem;
+}
+
+/* 今天吃什麼 */
+.pick-content { --bs-modal-bg: var(--melamine); }
+
+/* 每次換一家，盤子會重新端上來 */
+.plate-lg {
+  animation: serve .35s ease-out;
+  font-size: 4.5rem;
+  height: 10rem;
+  margin: .5rem auto 1.25rem;
+  width: 10rem;
+}
+
+.pick-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: .25rem;
+  overflow-wrap: anywhere;
+}
+
+@keyframes serve {
+  from { transform: translateX(-3rem) rotate(-40deg); opacity: 0; }
 }
 
 /* 餐廳卡片 */
@@ -140,4 +179,5 @@ html { scroll-behavior: smooth; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .plate-lg { animation: none; }
 }

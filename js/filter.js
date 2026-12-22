@@ -17,6 +17,12 @@ function filterFoods(foods, conditions) {
   );
 }
 
+// 隨機選一家；有兩家以上時，不會連續選到同一家
+function pickRandom(foods, lastFood) {
+  const choices = foods.length > 1 ? foods.filter((food) => food !== lastFood) : foods;
+  return choices[Math.floor(Math.random() * choices.length)];
+}
+
 // 算出每個選項有幾家，由多到少排列，例如 [["雙北", 184], ["宜蘭", 10]]
 function countOptions(values) {
   const counts = {};

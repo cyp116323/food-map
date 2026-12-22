@@ -4,6 +4,9 @@ const statusBox = document.querySelector("#status");
 const foodList = document.querySelector("#foodList");
 const filterForm = document.querySelector("#filterForm");
 const resultCount = document.querySelector("#resultCount");
+const pickButton = document.querySelector("#pickButton");
+const pickAgainButton = document.querySelector("#pickAgainButton");
+const pickModal = document.querySelector("#pickModal");
 
 // 每種料理在餐盤上顯示的字
 const PLATE_TEXT = {
@@ -90,6 +93,18 @@ function readConditions() {
 
 function renderResultCount(count, total) {
   resultCount.textContent = count === total ? `共 ${total} 家` : `找到 ${count} 家，共 ${total} 家`;
+  pickButton.disabled = count === 0;   // 沒有餐廳可選時，按鈕不能按
+}
+
+// 把選到的餐廳放進彈窗並打開；只剩一家時不需要「換一家」
+function showPick(food, choiceCount) {
+  document.querySelector("#pickResult").innerHTML = `
+    <div class="plate plate-lg" aria-hidden="true">${PLATE_TEXT[food.category] || "食"}</div>
+    <p class="pick-name">${escapeHtml(food.name)}</p>
+    <p class="mb-0">${escapeHtml([food.category, food.region, ...food.tags].join("、"))}</p>`;
+  document.querySelector("#pickMapLink").href = food.url;
+  pickAgainButton.hidden = choiceCount < 2;
+  bootstrap.Modal.getOrCreateInstance(pickModal).show();
 }
 
 // 一家餐廳 → 一張卡片
