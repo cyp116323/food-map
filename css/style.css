@@ -55,6 +55,24 @@ html { scroll-behavior: smooth; }
   margin: 1rem 0 0;
 }
 
+/* 目前的資料來源 */
+.source-bar {
+  align-items: center;
+  border-block: 1px solid var(--rim);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  padding-block: 1rem;
+}
+
+.source-bar[hidden] { display: none; }
+
+.import-steps { margin-bottom: 1.5rem; padding-left: 1.25rem; }
+.import-steps li { margin-bottom: .5rem; }
+.import-steps a { color: var(--stool); }
+
 /* 搜尋與篩選 */
 .filter-form {
   padding-bottom: 3rem;
@@ -125,7 +143,7 @@ html { scroll-behavior: smooth; }
 }
 
 /* 今天吃什麼 */
-.pick-content { --bs-modal-bg: var(--melamine); }
+.soft-modal { --bs-modal-bg: var(--melamine); }
 
 /* 每次換一家，盤子會重新端上來 */
 .plate-lg {

@@ -30,6 +30,18 @@
 
   <!-- 餐廳列表 -->
   <main class="container">
+    <!-- 目前看的是示範資料，還是自己匯入的資料 -->
+    <div class="source-bar" id="sourceBar" hidden>
+      <p class="mb-0" id="sourceText"></p>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#importModal" id="openImportButton"></button>
+        <button type="button" class="btn btn-outline-dark" id="resetButton">換回示範資料</button>
+      </div>
+    </div>
+
+    <!-- 匯入結果 -->
+    <div id="notice" role="status"></div>
+
     <!-- 搜尋與篩選；資料讀到之後才顯示，選項由 ui.js 產生 -->
     <form id="filterForm" class="filter-form" hidden>
       <div class="row g-3 align-items-end">
@@ -41,7 +53,7 @@
           <label for="category" class="form-label">料理類型</label>
           <select class="form-select" id="category"></select>
         </div>
-        <div class="col-6 col-sm-4 col-lg">
+        <div class="col-6 col-sm-4 col-lg" id="regionField">
           <label for="region" class="form-label">地區</label>
           <select class="form-select" id="region"></select>
         </div>
@@ -63,10 +75,37 @@
     <div id="foodList"></div>
   </main>
 
+  <!-- 匯入自己的收藏 -->
+  <div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <form class="modal-content soft-modal" id="importForm">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="importTitle">匯入我的 Google 地圖收藏</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+        </div>
+        <div class="modal-body">
+          <ol class="import-steps">
+            <li>打開 <a href="https://takeout.google.com/" target="_blank" rel="noopener">Google 匯出工具</a>，先按「取消全選」。</li>
+            <li>只勾選「已儲存」，建立匯出，等 Google 寄信通知後下載。</li>
+            <li>把下載的 zip 解壓縮，裡面每個 CSV 就是一個清單。</li>
+            <li>在下面選擇 CSV，可以一次選很多個。</li>
+          </ol>
+          <label for="csvFiles" class="form-label fw-medium">選擇 CSV 檔案</label>
+          <input type="file" class="form-control" id="csvFiles" accept=".csv" multiple required>
+          <p class="form-text mb-0">檔案只在你的瀏覽器裡處理，不會上傳到任何地方。</p>
+          <div id="importError" role="alert"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-stool" id="importButton">匯入</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- 今天吃什麼：隨機推薦的彈窗，內容由 ui.js 填入 -->
   <div class="modal fade" id="pickModal" tabindex="-1" aria-labelledby="pickTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content pick-content">
+      <div class="modal-content soft-modal">
         <div class="modal-header border-0 pb-0">
           <h2 class="modal-title fs-5" id="pickTitle">今天吃這家</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
@@ -81,13 +120,15 @@
   </div>
 
   <footer class="site-footer">
-    <div class="container">資料整理自個人的 Google 地圖收藏，營業狀況請以 Google 地圖為準。</div>
+    <div class="container">資料來自 Google 地圖收藏，營業狀況請以 Google 地圖為準。</div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/axios@1.20.0/dist/axios.min.js" integrity="sha384-mIJWc6qj9ALoBF2yHkNOf0fbGel66+X3UkhYw57p36/PaTyDpO9pvnxrVZ7ZGJfi" crossorigin="anonymous"></script>
-  <!-- 順序不能換：先有讀資料、挑資料、畫畫面的函式，main.js 才能使用 -->
+  <!-- 順序不能換：先有讀資料、分類、匯入、挑資料、畫畫面的函式，main.js 才能使用 -->
   <script src="./js/api.js"></script>
+  <script src="./js/classify.js"></script>
+  <script src="./js/import.js"></script>
   <script src="./js/filter.js"></script>
   <script src="./js/ui.js"></script>
   <script src="./js/main.js"></script>

@@ -7,6 +7,13 @@ const resultCount = document.querySelector("#resultCount");
 const pickButton = document.querySelector("#pickButton");
 const pickAgainButton = document.querySelector("#pickAgainButton");
 const pickModal = document.querySelector("#pickModal");
+const notice = document.querySelector("#notice");
+const importForm = document.querySelector("#importForm");
+const importModal = document.querySelector("#importModal");
+const importButton = document.querySelector("#importButton");
+const importError = document.querySelector("#importError");
+const csvFiles = document.querySelector("#csvFiles");
+const resetButton = document.querySelector("#resetButton");
 
 // 每種料理在餐盤上顯示的字
 const PLATE_TEXT = {
@@ -24,6 +31,7 @@ const PLATE_TEXT = {
   "西式料理": "西",
   "咖啡／下午茶": "茶",
   "甜點／烘焙／冰品": "甜",
+  "待分類": "？",
 };
 
 // 把特殊符號轉成純文字，避免店名裡的 < > 被當成 HTML
@@ -65,6 +73,43 @@ function clearStatus() {
   statusBox.innerHTML = "";
 }
 
+// 說明目前看的是誰的資料，並切換按鈕
+function renderSource(isMine) {
+  document.querySelector("#sourceBar").hidden = false;
+  document.querySelector("#sourceText").textContent = isMine
+    ? "這是你匯入的收藏，只存在這個瀏覽器。"
+    : "這是示範資料，來自作者的收藏。你也可以換成自己的。";
+  document.querySelector("#openImportButton").textContent = isMine ? "匯入更多清單" : "匯入我的收藏";
+  resetButton.hidden = !isMine;
+}
+
+// 可以關掉的提示訊息；type 是 Bootstrap 的顏色，例如 success、danger
+function showNotice(html, type) {
+  notice.innerHTML = `
+    <div class="alert alert-${type} alert-dismissible fade show">
+      ${html}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="關閉"></button>
+    </div>`;
+}
+
+function showImportReport(report, foods, isSaved) {
+  const removed = foods.filter((food) => food.removed).length;
+  const unknown = foods.filter((food) => !food.removed && food.category === UNKNOWN_CATEGORY).length;
+  const lines = [
+    `這次讀到 ${report.total} 筆，新增 ${report.added} 個地點，合併 ${report.repeated} 筆重複的。`,
+    `目前共有 ${foods.length - removed} 家餐廳，其中 ${unknown} 家待分類；另外 ${removed} 個看起來不是餐廳，已先移除。`,
+  ];
+  if (report.notMap > 0) lines.push(`略過 ${report.notMap} 筆不是 Google 地圖地點的資料。`);
+  if (report.badFiles.length > 0) lines.push(`讀不懂這些檔案，已略過：${report.badFiles.map(escapeHtml).join("、")}`);
+  if (!isSaved) lines.push("瀏覽器無法保存資料，關閉網頁後需要重新匯入。");
+
+  showNotice(lines.map((line) => `<p class="mb-1">${line}</p>`).join(""), isSaved ? "success" : "warning");
+}
+
+function showImportError(text) {
+  importError.innerHTML = text ? `<div class="alert alert-danger mt-3 mb-0">${escapeHtml(text)}</div>` : "";
+}
+
 // 產生一個下拉選單，第一項是「全部」
 function renderSelect(selector, options) {
   document.querySelector(selector).innerHTML =
@@ -76,7 +121,10 @@ function renderSelect(selector, options) {
 // 選項從資料裡算出來，之後換成別人的資料也能用
 function renderFilterOptions(foods) {
   renderSelect("#category", countOptions(foods.map((food) => food.category)));
-  renderSelect("#region", countOptions(foods.map((food) => food.region)));
+  // 匯出的 CSV 沒有地區，這時就不顯示地區選單
+  const regions = foods.map((food) => food.region).filter(Boolean);
+  document.querySelector("#regionField").hidden = regions.length === 0;
+  renderSelect("#region", countOptions(regions));
   renderSelect("#tag", countOptions(foods.flatMap((food) => food.tags)));
   filterForm.hidden = false;
 }
@@ -101,7 +149,7 @@ function showPick(food, choiceCount) {
   document.querySelector("#pickResult").innerHTML = `
     <div class="plate plate-lg" aria-hidden="true">${PLATE_TEXT[food.category] || "食"}</div>
     <p class="pick-name">${escapeHtml(food.name)}</p>
-    <p class="mb-0">${escapeHtml([food.category, food.region, ...food.tags].join("、"))}</p>`;
+    <p class="mb-0">${escapeHtml([food.category, food.region, ...food.tags].filter(Boolean).join("、"))}</p>`;
   document.querySelector("#pickMapLink").href = food.url;
   pickAgainButton.hidden = choiceCount < 2;
   bootstrap.Modal.getOrCreateInstance(pickModal).show();
@@ -110,7 +158,7 @@ function showPick(food, choiceCount) {
 // 一家餐廳 → 一張卡片
 function createCard(food) {
   const name = escapeHtml(food.name);
-  const details = escapeHtml([food.region, ...food.tags].join("、"));
+  const details = escapeHtml([food.region, ...food.tags].filter(Boolean).join("、"));
 
   return `
     <div class="col">
