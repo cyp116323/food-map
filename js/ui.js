@@ -14,6 +14,11 @@ const importButton = document.querySelector("#importButton");
 const importError = document.querySelector("#importError");
 const csvFiles = document.querySelector("#csvFiles");
 const resetButton = document.querySelector("#resetButton");
+const openRemovedButton = document.querySelector("#openRemovedButton");
+const editForm = document.querySelector("#editForm");
+const editModal = document.querySelector("#editModal");
+const removeButton = document.querySelector("#removeButton");
+const removedList = document.querySelector("#removedList");
 
 // 每種料理在餐盤上顯示的字
 const PLATE_TEXT = {
@@ -139,6 +144,15 @@ function readConditions() {
   };
 }
 
+// 重新產生選單後，把條件放回去；選項已經不存在時改回「全部」
+function restoreConditions(conditions) {
+  ["category", "region", "tag"].forEach((name) => {
+    const select = filterForm.querySelector(`#${name}`);
+    select.value = conditions[name];
+    if (select.selectedIndex === -1) select.value = "";
+  });
+}
+
 function renderResultCount(count, total) {
   resultCount.textContent = count === total ? `共 ${total} 家` : `找到 ${count} 家，共 ${total} 家`;
   pickButton.disabled = count === 0;   // 沒有餐廳可選時，按鈕不能按
@@ -149,14 +163,47 @@ function showPick(food, choiceCount) {
   document.querySelector("#pickResult").innerHTML = `
     <div class="plate plate-lg" aria-hidden="true">${PLATE_TEXT[food.category] || "食"}</div>
     <p class="pick-name">${escapeHtml(food.name)}</p>
+    ${food.note ? `<p class="mb-1">${escapeHtml(food.note)}</p>` : ""}
     <p class="mb-0">${escapeHtml([food.category, food.region, ...food.tags].filter(Boolean).join("、"))}</p>`;
   document.querySelector("#pickMapLink").href = food.url;
   pickAgainButton.hidden = choiceCount < 2;
   bootstrap.Modal.getOrCreateInstance(pickModal).show();
 }
 
-// 一家餐廳 → 一張卡片
-function createCard(food) {
+// 打開修改視窗，並填入這家店目前的內容
+function showEdit(food) {
+  document.querySelector("#editTitle").textContent = food.name;
+  document.querySelector("#editCategory").innerHTML = Object.keys(PLATE_TEXT).map((category) =>
+    `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join("");
+  document.querySelector("#editCategory").value = food.category;
+  document.querySelector("#editNote").value = food.note;
+  bootstrap.Modal.getOrCreateInstance(editModal).show();
+}
+
+// 更新「已移除」的按鈕和清單；示範資料不能修改，所以不顯示
+function renderRemoved(foods, isMine) {
+  openRemovedButton.hidden = !isMine;
+  openRemovedButton.textContent = `已移除（${foods.length}）`;
+
+  if (foods.length === 0) {
+    removedList.innerHTML = `<p class="mb-0">目前沒有移除任何地點。</p>`;
+    return;
+  }
+  removedList.innerHTML = `
+    <ul class="list-group">${foods.map((food) => `
+      <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+        <div>
+          <div class="fw-medium">${escapeHtml(food.name)}</div>
+          <small>${escapeHtml(food.reason)}</small>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-dark flex-shrink-0 restore-button"
+                data-id="${Number(food.id)}" aria-label="加回${escapeHtml(food.name)}">加回</button>
+      </li>`).join("")}
+    </ul>`;
+}
+
+// 一家餐廳 → 一張卡片；自己的資料才有「修改」按鈕
+function createCard(food, canEdit) {
   const name = escapeHtml(food.name);
   const details = escapeHtml([food.region, ...food.tags].filter(Boolean).join("、"));
 
@@ -166,8 +213,12 @@ function createCard(food) {
         <div class="card-body">
           <h3>${name}</h3>
           <p>${details}</p>
+          ${food.note ? `<p class="food-note">${escapeHtml(food.note)}</p>` : ""}
+          <div class="card-actions">
           <a class="map-link" href="${escapeHtml(food.url)}" target="_blank" rel="noopener"
              aria-label="在 Google 地圖查看${name}">在 Google 地圖查看</a>
+          ${canEdit ? `<button type="button" class="btn btn-sm btn-outline-dark edit-button" data-id="${Number(food.id)}" aria-label="修改${name}">修改</button>` : ""}
+          </div>
         </div>
       </article>
     </div>`;
@@ -188,7 +239,7 @@ function groupByCategory(foods) {
     .map((category) => ({ category, foods: groups[category] }));
 }
 
-function renderFoods(foods) {
+function renderFoods(foods, canEdit) {
   const groups = groupByCategory(foods);
 
   foodList.innerHTML = groups.map((group) => `
@@ -201,7 +252,7 @@ function renderFoods(foods) {
         </div>
       </div>
       <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3">
-        ${group.foods.map(createCard).join("")}
+        ${group.foods.map((food) => createCard(food, canEdit)).join("")}
       </div>
     </section>`).join("");
 }

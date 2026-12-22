@@ -35,6 +35,7 @@
       <p class="mb-0" id="sourceText"></p>
       <div class="d-flex flex-wrap gap-2">
         <button type="button" class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#importModal" id="openImportButton"></button>
+        <button type="button" class="btn btn-outline-dark" id="openRemovedButton" data-bs-toggle="modal" data-bs-target="#removedModal"></button>
         <button type="button" class="btn btn-outline-dark" id="resetButton">換回示範資料</button>
       </div>
     </div>
@@ -99,6 +100,41 @@
           <button type="submit" class="btn btn-stool" id="importButton">匯入</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- 修改一家店 -->
+  <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content soft-modal" id="editForm">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="editTitle">修改</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+        </div>
+        <div class="modal-body">
+          <label for="editCategory" class="form-label fw-medium">料理類型</label>
+          <select class="form-select mb-3" id="editCategory"></select>
+          <label for="editNote" class="form-label fw-medium">推薦原因</label>
+          <textarea class="form-control" id="editNote" rows="2" maxlength="100" placeholder="例如：湯頭清甜，假日要排隊"></textarea>
+        </div>
+        <div class="modal-footer justify-content-between">
+          <button type="button" class="btn btn-outline-dark" id="removeButton">移除這家店</button>
+          <button type="submit" class="btn btn-stool">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 已移除的地點 -->
+  <div class="modal fade" id="removedModal" tabindex="-1" aria-labelledby="removedTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content soft-modal">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="removedTitle">已移除的地點</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+        </div>
+        <div class="modal-body" id="removedList"></div>
+      </div>
     </div>
   </div>
 

@@ -177,11 +177,20 @@ html { scroll-behavior: smooth; }
 .food-card h3 { font-size: 1.0625rem; font-weight: 700; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
 .food-card p { color: var(--ink-soft); font-size: .875rem; margin: .25rem 0 1rem; }
 
+.food-card .food-note { color: var(--ink); }
+
+.card-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: space-between;
+  margin-top: auto;          /* 讓同一排的連結對齊在底部 */
+}
+
 .map-link {
-  align-self: flex-start;
   color: var(--stool);
   font-weight: 500;
-  margin-top: auto;          /* 讓同一排的連結對齊在底部 */
   text-underline-offset: .25em;
 }
 

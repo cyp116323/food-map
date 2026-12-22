@@ -3,6 +3,7 @@
 let allFoods = [];    // 全部地點，包含已移除的；篩選時不會改到它
 let isMine = false;   // true 代表是使用者自己匯入的資料
 let shownFoods = [];  // 目前畫面上的餐廳（篩選後的結果）
+let editingFood = null;  // 正在修改的餐廳
 let lastPick = null;  // 上一次隨機選到的餐廳
 
 async function loadPage() {
@@ -34,6 +35,21 @@ function useFoods(foods, mine) {
   updateList();
 }
 
+// 修改之後：先存檔，再更新畫面，並保留使用者原本的篩選條件
+function saveChanges() {
+  if (!saveMyFoods(allFoods)) {
+    showNotice("瀏覽器無法保存這次修改，關閉網頁後會消失。", "warning");
+  }
+  const conditions = readConditions();
+  renderFilterOptions(activeFoods());
+  restoreConditions(conditions);
+  updateList();
+}
+
+function findFood(id) {
+  return allFoods.find((food) => food.id === Number(id));
+}
+
 // 沒有被移除的餐廳
 function activeFoods() {
   return allFoods.filter((food) => !food.removed);
@@ -44,7 +60,8 @@ function updateList() {
   const foods = activeFoods();
   shownFoods = filterFoods(foods, readConditions());
 
-  renderFoods(shownFoods);
+  renderFoods(shownFoods, isMine);
+  renderRemoved(allFoods.filter((food) => food.removed), isMine);
   renderResultCount(shownFoods.length, foods.length);
 
   if (foods.length === 0) {
@@ -97,6 +114,37 @@ async function importCsvFiles() {
 importForm.addEventListener("submit", (event) => {
   event.preventDefault();
   importCsvFiles();
+});
+
+// 按卡片上的「修改」
+foodList.addEventListener("click", (event) => {
+  if (!event.target.matches(".edit-button")) return;
+  editingFood = findFood(event.target.dataset.id);
+  showEdit(editingFood);
+});
+
+editForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  editingFood.category = editForm.querySelector("#editCategory").value;
+  editingFood.note = editForm.querySelector("#editNote").value.trim();
+  saveChanges();
+  bootstrap.Modal.getOrCreateInstance(editModal).hide();
+});
+
+// 移除只是做記號，不是真的刪掉，所以可以加回來
+removeButton.addEventListener("click", () => {
+  editingFood.removed = true;
+  editingFood.reason = "自己移除的";
+  saveChanges();
+  bootstrap.Modal.getOrCreateInstance(editModal).hide();
+});
+
+removedList.addEventListener("click", (event) => {
+  if (!event.target.matches(".restore-button")) return;
+  const food = findFood(event.target.dataset.id);
+  food.removed = false;
+  food.reason = "";
+  saveChanges();
 });
 
 resetButton.addEventListener("click", () => {
